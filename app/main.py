@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException
 from supabase_auth.errors import AuthError
 
 from app.api.admin_products import router as admin_products_router
+from app.api.assistant import router as assistant_router
 from app.api.auth import router as auth_router
 from app.api.checkout import router as checkout_router
 from app.api.pages import router as pages_router
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(products_router)
     application.include_router(recent_router)
     application.include_router(checkout_router)
+    application.include_router(assistant_router)
     application.mount("/static", StaticFiles(directory=STATIC_DIR, check_dir=False), name="static")
 
     @application.get(

@@ -1,0 +1,145 @@
+{
+  "name": "NEOX drop — RAG (reindexação agendada + chat)",
+  "nodes": [
+    {
+      "id": "11c10756-d137-44e9-b90b-fecbb00cead3",
+      "name": "A cada 1 hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c357f9d1-7467-479a-979e-fee0f9e0c003",
+      "name": "Reindexar banco vetorial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/integracoes/n8n/reindexar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "d460f3a3-78bf-4017-b073-a9809d0a4ec2",
+      "name": "Pergunta no chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        260
+      ],
+      "webhookId": "f3a10c32-c968-4fcc-8fc9-86accd8cb304",
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      }
+    },
+    {
+      "id": "e6ab83f6-0d12-4e4c-a060-fab42acf87e8",
+      "name": "Perguntar ao RAG da NEOX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/integracoes/n8n/perguntar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: $json.chatInput }) }}"
+      }
+    },
+    {
+      "id": "81673a95-1e6c-4f64-9e05-fe198253dfa3",
+      "name": "Formatar resposta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        260
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d07f337-31b6-435c-b8b3-7aab1341295f",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.answer + ($json.sources.length ? '\\n\\nFontes recuperadas no pgvector:\\n' + $json.sources.map(s => '[' + s.n + '] ' + s.title + ' (' + (s.similarity * 100).toFixed(1) + '%)').join('\\n') : '') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "A cada 1 hora": {
+      "main": [
+        [
+          {
+            "node": "Reindexar banco vetorial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pergunta no chat": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao RAG da NEOX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao RAG da NEOX": {
+      "main": [
+        [
+          {
+            "node": "Formatar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

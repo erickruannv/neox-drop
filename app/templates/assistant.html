@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Assistente NEOX — NEOX drop{% endblock %}
+{% block description %}Pergunte sobre os tênis da NEOX drop: busca semântica + IA com base no catálogo.{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-screen-lg px-4 py-10 sm:px-6 lg:px-10" data-assistant>
+  <p class="text-sm font-bold uppercase tracking-widest text-coral">Busca vetorial + RAG</p>
+  <h1 class="display-type mt-2 text-4xl sm:text-5xl">Assistente NEOX</h1>
+  <p class="mt-3 max-w-2xl text-muted">
+    Pergunte em linguagem natural. A pergunta vira um vetor, o banco vetorial (pgvector) encontra
+    os trechos mais parecidos do catálogo e dos guias da loja, e a IA responde usando só esse contexto.
+  </p>
+
+  <form class="mt-8 flex flex-col gap-3 sm:flex-row" data-assistant-form>
+    <label for="pergunta" class="sr-only">Sua pergunta</label>
+    <input id="pergunta" name="question" type="text" required minlength="3" maxlength="500" autocomplete="off"
+           placeholder="Ex.: quero um tênis verde para usar no dia a dia, tem no 41?"
+           class="h-13 w-full rounded-full border-2 border-ink bg-white px-5 text-base focus:outline-none">
+    <button type="submit" class="h-13 shrink-0 rounded-full bg-ink px-7 font-bold text-paper hover:bg-ink-soft disabled:opacity-60" data-assistant-submit>
+      Perguntar
+    </button>
+  </form>
+
+  <div class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Sugestões de pergunta">
+    {% for s in ["Qual tênis mais barato da loja?", "Tem algum tênis de camurça? Como limpar?", "Como faço o pedido?", "Calço 40 entre dois números, qual escolher?"] %}
+    <button type="button" class="rounded-full border border-ink/30 px-3 py-1.5 hover:border-ink" data-assistant-suggestion>{{ s }}</button>
+    {% endfor %}
+  </div>
+
+  <p role="status" aria-live="polite" class="mt-6 font-semibold" data-assistant-status></p>
+
+  <article class="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/10" data-assistant-result hidden>
+    <h2 class="text-sm font-bold uppercase tracking-widest text-muted">Resposta</h2>
+    <div class="mt-3 whitespace-pre-line text-lg leading-relaxed" data-assistant-answer></div>
+    <p class="mt-4 text-xs text-muted" data-assistant-timings></p>
+  </article>
+
+  <section class="mt-8" data-assistant-sources-wrap hidden>
+    <h2 class="text-sm font-bold uppercase tracking-widest text-muted">Contexto recuperado do banco vetorial</h2>
+    <ol class="mt-3 grid gap-3" data-assistant-sources></ol>
+  </section>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/js/assistant.js"></script>
+{% endblock %}

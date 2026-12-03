@@ -94,6 +94,9 @@ class BodyLimitMiddleware:
         await self.app(scope, replay, send)
 
 
+ASSISTANT_PATHS = {"/api/assistente", "/api/integracoes/n8n/perguntar"}
+
+
 class RateLimitMiddleware:
     def __init__(self, app, settings):
         self.app = app
@@ -109,12 +112,16 @@ class RateLimitMiddleware:
         if now - self.window_start >= self.settings.rate_limit_window_seconds:
             self.counts.clear()
             self.window_start = now
-        login = scope["path"] == "/api/admin/auth/login"
-        limit = (
-            self.settings.login_rate_limit_requests if login else self.settings.rate_limit_requests
-        )
+        path = scope["path"]
+        if path == "/api/admin/auth/login":
+            kind, limit = "login", self.settings.login_rate_limit_requests
+        elif path in ASSISTANT_PATHS:
+            # Cada pergunta custa 2 chamadas à API de IA: limite próprio, menor que o geral.
+            kind, limit = "assistant", self.settings.assistant_rate_limit_requests
+        else:
+            kind, limit = "default", self.settings.rate_limit_requests
         # shortcut: contador por processo local; adotar backend compartilhado antes de multiworker.
-        key = ((scope.get("client") or ("unknown", 0))[0], login)
+        key = ((scope.get("client") or ("unknown", 0))[0], kind)
         count = self.counts.get(key, 0)
         if count >= limit or (key not in self.counts and len(self.counts) >= 10000):
             response = error_response(429, "RATE_LIMITED", "Limite de requisições excedido.")

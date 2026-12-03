@@ -107,6 +107,14 @@ async def product(slug: str, request: Request, response: Response, collection: C
     return render(request, response, "product.html", product=detail)
 
 
+@router.get("/assistente")
+async def assistant(request: Request, response: Response):
+    message = ""
+    if not request.app.state.settings.rag_enabled:
+        message = "Assistente aguarda configuração do Gemini e do Supabase (pgvector)."
+    return render(request, response, "assistant.html", serviceMessage=message)
+
+
 @router.get("/admin/login")
 async def login(request: Request, response: Response):
     settings = request.app.state.settings

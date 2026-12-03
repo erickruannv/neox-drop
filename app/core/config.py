@@ -35,6 +35,27 @@ class Settings(BaseSettings):
     cache_ttl_seconds: int = Field(default=300, ge=300, le=300)
     recent_ttl_seconds: int = Field(default=604800, ge=604800, le=604800)
     media_allowed_origins: list[str] = []
+    # RAG: embeddings e geração pelo Gemini; vetores no PostgreSQL (pgvector) do Supabase.
+    gemini_api_key: SecretStr | None = None
+    gemini_embedding_model: str = Field(default="gemini-embedding-001", pattern=r"^[a-z0-9.-]+$")
+    gemini_chat_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.-]+$")
+    # Precisa bater com vector(768) da migration rag_pgvector.
+    rag_embedding_dimensions: int = Field(default=768, ge=768, le=768)
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_min_similarity: float = Field(default=0.5, ge=0, le=1)
+    rag_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    assistant_rate_limit_requests: int = Field(default=10, gt=0)
+    # Token compartilhado com o n8n (cabeçalho X-N8N-Token). Vazio desliga a integração.
+    n8n_webhook_token: SecretStr | None = Field(default=None, min_length=32)
+
+    @property
+    def rag_enabled(self) -> bool:
+        return bool(
+            self.test_connections_enabled
+            and self.gemini_api_key
+            and self.supabase_url
+            and self.supabase_secret_key
+        )
 
     @field_validator("allowed_origin")
     @classmethod

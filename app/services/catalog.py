@@ -17,6 +17,7 @@ from app.core.exceptions import ApiFault
 from app.db.mongodb import mongodb_client
 from app.db.redis import redis_client
 from app.schemas.product import AdminProduct, ProductCreate, ProductDetail
+from app.services import rag
 
 
 async def products_collection(request: Request):
@@ -172,6 +173,7 @@ async def create_product(collection, payload, settings):
     except DuplicateKeyError as exc:
         raise ApiFault(409, "PRODUCT_CONFLICT", "SKU ou slug já utilizado.") from exc
     await invalidate_product(settings, str(doc["_id"]))
+    await rag.sync_product(settings, doc)
     return admin_product(doc)
 
 
@@ -199,6 +201,7 @@ async def update_product(collection, product_id: str, changes: dict, settings):
     if doc is None:
         raise ApiFault(409, "PRODUCT_CONFLICT", "Produto alterado por outra requisição.")
     await invalidate_product(settings, str(doc["_id"]))
+    await rag.sync_product(settings, doc)
     return admin_product(doc)
 
 
@@ -208,6 +211,7 @@ async def delete_product(collection, product_id: str, settings):
     if not result.deleted_count:
         raise ApiFault(404, "PRODUCT_NOT_FOUND", "Produto não encontrado.")
     await invalidate_product(settings, product_id)
+    await rag.remove_product(settings, product_id)
 
 
 def catalog_filter(filters, public: bool):

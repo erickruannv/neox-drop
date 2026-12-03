@@ -8,6 +8,7 @@
 {%- elif np == "/tenis" and nq["brand"] is defined and nq["brand"] %}{% set nav_active = "marcas" %}
 {%- elif np == "/tenis" and nq["category"] is defined and nq["category"] %}{% set nav_active = "colecoes" %}
 {%- elif np.startswith("/tenis") %}{% set nav_active = "tenis" %}
+{%- elif np == "/assistente" %}{% set nav_active = "assistente" %}
 {%- else %}{% set nav_active = "" %}{% endif -%}
 <!doctype html>
 <html lang="pt-BR">
@@ -43,6 +44,7 @@
           <li><a class="nav-link" href="/tenis#marcas" data-nav="marcas" {% if nav_active == "marcas" %}aria-current="page"{% endif %}>Marcas</a></li>
           <li><a class="nav-link" href="/#colecoes" data-nav="colecoes" {% if nav_active == "colecoes" %}aria-current="page"{% endif %}>Coleções</a></li>
           <li><a class="nav-link" href="/#recentes" data-nav="recentes">Recentes</a></li>
+          <li><a class="nav-link" href="/assistente" data-nav="assistente" {% if nav_active == "assistente" %}aria-current="page"{% endif %}>Assistente</a></li>
         </ul>
       </nav>
 
@@ -83,6 +85,7 @@
                 <li><a class="menu-link" href="/tenis#marcas" data-nav="marcas" {% if nav_active == "marcas" %}aria-current="page"{% endif %}>Marcas</a></li>
                 <li><a class="menu-link" href="/#colecoes" data-nav="colecoes" {% if nav_active == "colecoes" %}aria-current="page"{% endif %}>Coleções</a></li>
                 <li><a class="menu-link" href="/#recentes" data-nav="recentes">Recentes</a></li>
+                <li><a class="menu-link" href="/assistente" data-nav="assistente" {% if nav_active == "assistente" %}aria-current="page"{% endif %}>Assistente</a></li>
               </ul>
             </nav>
           </div>
@@ -110,6 +113,7 @@
           <li><a class="hover:text-lime" href="/tenis">Todos os tênis</a></li>
           <li><a class="hover:text-lime" href="/tenis#marcas">Marcas</a></li>
           <li><a class="hover:text-lime" href="/#colecoes">Coleções</a></li>
+          <li><a class="hover:text-lime" href="/assistente">Assistente IA</a></li>
           <li><a class="hover:text-lime" href="/admin/login">Área administrativa</a></li>
         </ul>
       </nav>
