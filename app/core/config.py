@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # Precisa bater com vector(768) da migration rag_pgvector.
     rag_embedding_dimensions: int = Field(default=768, ge=768, le=768)
     rag_top_k: int = Field(default=5, ge=1, le=20)
-    rag_min_similarity: float = Field(default=0.5, ge=0, le=1)
+    rag_min_similarity: float = Field(default=0.6, ge=0, le=1)
     rag_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     assistant_rate_limit_requests: int = Field(default=10, gt=0)
     # Token compartilhado com o n8n (cabeçalho X-N8N-Token). Vazio desliga a integração.

@@ -38,7 +38,7 @@ PERGUNTA (/assistente ou n8n)
 | 3. Recuperação semântica | Pergunta → embedding → top-k por similaridade de cosseno com corte mínimo: [`app/services/rag.py`](app/services/rag.py) (`retrieve`) e [`app/db/vector_store.py`](app/db/vector_store.py) |
 | 4. RAG | Trechos recuperados viram o contexto numerado do prompt; o modelo só pode responder com ele e cita as fontes. Sem trecho acima do corte, a IA **não é chamada**: `rag.answer` |
 | 5. Interface | Página **`/assistente`** (link "Assistente" no menu): resposta, fontes, barra de similaridade e o trecho exato usado como contexto |
-| Bônus n8n | Workflow [`n8n/neox-rag.workflow.json`](n8n/neox-rag.workflow.json): reindexação agendada a cada hora + chat do n8n respondendo pelo RAG |
+| Bônus n8n | Workflow de exemplo incluído em [`n8n/`](n8n/neox-rag.workflow.json) (não demonstrado nesta entrega) |
 
 ### Base de conhecimento
 
@@ -62,6 +62,10 @@ PERGUNTA (/assistente ou n8n)
   backend (chave secret) lê e grava. `/api/assistente` exige token CSRF e tem limite próprio de
   10 perguntas/min por IP. As rotas do n8n exigem o cabeçalho `X-N8N-Token`. O prompt trata
   contexto e pergunta como dados (mitigação de prompt injection) e a interface usa `textContent`.
+- **Limite do RAG:** perguntas de agregação ou ordenação ("o mais barato", "quantos tênis") não são
+  semânticas. A busca recupera só os top-k (5) trechos, então a resposta compara apenas esses. O
+  correto para esse tipo de pergunta é uma consulta estruturada no MongoDB (sort por `priceCents`),
+  que pode ser adicionada como roteamento de intenção numa próxima versão.
 
 ## Arquitetura dos dados
 
@@ -177,7 +181,7 @@ UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 GEMINI_API_KEY=           # Google AI Studio, só backend
 GEMINI_CHAT_MODEL=gemini-3.8-flash   # troque se o modelo sair de linha
-RAG_MIN_SIMILARITY=0.5    # corte de similaridade; calibre olhando a tela /assistente
+RAG_MIN_SIMILARITY=0.6    # corte de similaridade; calibre olhando a tela /assistente
 N8N_WEBHOOK_TOKEN=        # opcional, 32+ caracteres: python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
@@ -196,7 +200,7 @@ Antes da primeira pergunta, indexe o catálogo e os guias no banco vetorial:
 
 ```sh
 uv run --locked python -m scripts.rag_index
-# {"products": {"embedded": 9, "unchanged": 0, "removed": 0}, "guides": {"embedded": 16, ...}}
+# {"products": {"embedded": 10, "unchanged": 0, "removed": 0}, "guides": {"embedded": 16, ...}}
 ```
 
 Rodar de novo só gera embedding do que mudou. Abra http://127.0.0.1:8000/assistente para
@@ -209,6 +213,8 @@ select source_type, count(*), vector_dims(min(embedding)) from public.rag_docume
 ```
 
 ### 5. n8n (bônus)
+
+Opcional, não demonstrado no vídeo.
 
 1. Defina `N8N_WEBHOOK_TOKEN` no `.env` e reinicie a aplicação.
 2. No n8n, **Import from file** → [`n8n/neox-rag.workflow.json`](n8n/neox-rag.workflow.json).
@@ -255,8 +261,10 @@ tests/          pytest (unit, integration, contract, real) e Playwright (e2e)
 - **IA e privacidade:** as perguntas são enviadas à API Gemini. No plano gratuito o Google pode
   usá-las para melhorar seus modelos; por isso o assistente avisa para não enviar dados pessoais.
 - **Limites do RAG:** o assistente só sabe o que está no catálogo e em `knowledge/`. Perguntas fora
-  disso recebem "não encontrei". O corte de similaridade (`RAG_MIN_SIMILARITY`) foi definido de
-  forma empírica e deve ser recalibrado se o modelo de embedding mudar.
+  disso recebem "não encontrei". O corte de similaridade (`RAG_MIN_SIMILARITY=0.6`) foi definido de
+  forma empírica: perguntas fora do assunto ("Qual a capital da França?") davam ~0.51 e passavam
+  no corte antigo de 0.5, enquanto as legítimas ficaram entre 0.62 e 0.74. Deve ser recalibrado se
+  o modelo de embedding mudar.
 
 - Não existe cadastro público de administrador: o acesso depende de uma linha ativa em `admin_profiles`.
 - Senhas e tokens ficam só no Supabase e em cookies HttpOnly. Chaves ficam só no `.env` do servidor.
