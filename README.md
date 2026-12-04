@@ -4,7 +4,7 @@ E-commerce/catálogo de tênis que usa três bancos de dados, cada um no caso de
 melhor, e um **assistente virtual com Banco de Dados Vetorial + RAG** (Retrieval-Augmented
 Generation) que responde perguntas usando o catálogo e os guias da própria loja.
 
-- **Vídeo da 3ª nota (Banco Vetorial + RAG):** _COLOQUE AQUI O LINK DO VÍDEO_
+- **Vídeo da 3ª nota (Banco Vetorial + RAG): https://youtu.be/M54y58tEfNo
 - Vídeo da entrega anterior (banco poliglota): https://youtu.be/koEEcLRoyHg
 - **Repositório:** https://github.com/erickruannv/neox-drop
 
