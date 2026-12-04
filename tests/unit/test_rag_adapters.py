@@ -52,7 +52,7 @@ async def test_match_calls_rpc_with_settings(capture):
     assert json.loads(request.content) == {
         "query_embedding": [0.1, 0.2],
         "match_count": 5,
-        "min_similarity": 0.5,
+        "min_similarity": 0.6,
     }
     assert rows[0]["id"] == "guide:a:0"
 
